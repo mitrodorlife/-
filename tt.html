@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приглашение на свидание ❤️</title>
+    <style>
+        /* ----- Общие стили (ваши настройки) ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            transition: background 0.5s;
+            position: relative;
+        }
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.4s ease;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        /* Экранная логика */
+        .screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.6s ease;
+        }
+        .screen.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ----- СТИЛИ ДЛЯ КОНВЕРТА (экран 0) ----- */
+        .envelope-wrapper {
+            width: 100%;
+            max-width: 400px;
+            cursor: pointer;
+            perspective: 800px;
+            margin: 0 auto;
+        }
+        .envelope {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1.4 / 1;
+            background: #ffdab9;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+            transition: transform 0.6s ease;
+            transform-style: preserve-3d;
+        }
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f7c8a0;
+            clip-path: polygon(0 0, 50% 55%, 100% 0);
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: top;
+            z-index: 5;
+            border-radius: 12px 12px 0 0;
+            box-shadow: inset 0 -8px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 15px;
+        }
+        .flap span {
+            font-size: 1.2rem;
+            color: #8b5a2b;
+            font-weight: bold;
+            background: rgba(255,255,255,0.7);
+            padding: 5px 20px;
+            border-radius: 30px;
+            letter-spacing: 1px;
+        }
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+        }
+        .envelope-body {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffdab9;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1;
+        }
+        /* Содержимое внутри конверта (появляется после открытия) */
+        .envelope-content {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 12px;
+            animation: fadeIn 0.8s ease;
+        }
+        .envelope.open .envelope-content {
+            display: flex;
+        }
+        /* Фото внутри конверта */
+        .photos {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            background: #ddd;
+        }
+        /* Вопрос и кнопки внутри конверта */
+        .envelope-question {
+            font-size: 1.6rem;
+            color: #4a2c1a;
+            font-weight: bold;
+            text-shadow: 0 2px 8px rgba(255,255,255,0.5);
+            margin: 5px 0;
+        }
+        .btn-group {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            padding: 12px 40px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            color: #fff;
+            min-width: 120px;
+        }
+        .btn-yes {
+            background: #ff4d6d;
+            border: 2px solid #ff1a4a;
+        }
+        .btn-yes:hover {
+            transform: scale(1.1);
+            background: #ff1a4a;
+        }
+        .btn-no {
+            background: #6c757d;
+            border: 2px solid #495057;
+            transition: all 0.05s linear;
+        }
+        .btn-no:hover {
+            transform: scale(0.95);
+        }
+        .hint {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #5a3d2b;
+            opacity: 0.8;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        /* ----- ЭКРАН ПОДТВЕРЖДЕНИЯ (screen2) ----- */
+        #screen2 h1 {
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        #screen2 p {
+            font-size: 1.2rem;
+            color: #fff;
+            margin: 15px 0;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .map-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #fff;
+            color: #f5576c;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .map-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        .btn-reset {
+            margin-top: 20px;
+            padding: 10px 30px;
+            font-size: 1.2rem;
+            background: #ffb3c6;
+            color: #4a2c1a;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-reset:hover {
+            background: #ff8fab;
+            transform: scale(1.05);
+        }
+
+        /* ----- ЛЕТАЮЩИЕ СЕРДЕЧКИ И КОНФЕТТИ (фон) ----- */
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.5);
+            user-select: none;
+            pointer-events: none;
+            animation: floatHeart 10s infinite linear;
+            z-index: 1;
+        }
+        @keyframes floatHeart {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: confettiFall 5s linear infinite;
+            z-index: 1;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Адаптив */
+        @media (max-width: 500px) {
+            .container { padding: 20px 15px; min-height: 350px; }
+            .photo { width: 70px; height: 70px; }
+            .envelope-question { font-size: 1.3rem; }
+            .btn { font-size: 1.3rem; padding: 10px 25px; min-width: 90px; }
+            .flap span { font-size: 1rem; padding: 3px 15px; }
+            #screen2 h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновые сердечки -->
+    <div id="hearts-container"></div>
+
+    <!-- Основной контейнер -->
+    <div class="container" id="mainContainer">
+
+        <!-- ========== ЭКРАН 0: КОНВЕРТ ========== -->
+        <div id="screen0" class="screen active">
+            <div class="envelope-wrapper" id="envelopeWrapper">
+                <div class="envelope" id="envelope">
+                    <div class="flap"><span>💌 Открой меня</span></div>
+                    <div class="envelope-body">
+                        <div class="envelope-content" id="envelopeContent">
+                            <!-- ВСТАВЬТЕ СВОИ ФОТО ВМЕСТО ПРИМЕРОВ -->
+                            <div class="photos">
+                                <img src="her.jpg" alt="Фото 1" class="photo" id="photo1">
+                                <img src="mi.jpg" alt="Фото 2" class="photo" id="photo2">
+                            </div>
+                            <div class="envelope-question">Ты пойдёшь со мной на свидание?</div>
+                            <div class="btn-group">
+                                <button class="btn btn-yes" id="btnYes">ДА</button>
+                                <button class="btn btn-no" id="btnNo">НЕТ</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hint">👆 Нажми на конверт, чтобы открыть</div>
+        </div>
+
+        <!-- ========== ЭКРАН 2: ПОДТВЕРЖДЕНИЕ ========== -->
+        <div id="screen2" class="screen">
+            <h1>🎉 Ура! Я так рад!</h1>
+            <p>Ты сделала меня счастливым! ❤️<br>
+            <span style="font-size:2rem;">💞🥰💞</span></p>
+            <p>Давай встретимся <strong>завтра в 19:00</strong> на <br>аллеи?</p>
+            <a href="https://yandex.ru/maps/org/kursantskiy_skver/167132543624/?yclid=" target="_blank" class="map-link">📍 Показать на карте</a>
+            <br><br>
+            <button class="btn-reset" id="btnReset">Начать сначала</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. ЛЕТАЮЩИЕ СЕРДЕЧКИ
+        // ============================================================
+        const heartsContainer = document.getElementById('hearts-container');
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            const emojis = ['❤️', '💖', '💗', '💕', '💓', '♥️'];
+            heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            heart.style.animationDuration = (Math.random() * 6 + 6) + 's';
+            heart.style.animationDelay = (Math.random() * 5) + 's';
+            heartsContainer.appendChild(heart);
+            setTimeout(() => heart.remove(), 15000);
+        }
+        for (let i = 0; i < 10; i++) setTimeout(createHeart, i * 300);
+        setInterval(createHeart, 2000);
+
+        // ============================================================
+        // 2. ОТКРЫТИЕ КОНВЕРТА (показываем содержимое)
+        // ============================================================
+        const envelope = document.getElementById('envelope');
+        const envelopeWrapper = document.getElementById('envelopeWrapper');
+        const screen0 = document.getElementById('screen0');
+        const screen2 = document.getElementById('screen2');
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const btnReset = document.getElementById('btnReset');
+
+        let isEnvelopeOpen = false;
+
+        envelopeWrapper.addEventListener('click', function(e) {
+            if (isEnvelopeOpen) return;
+            envelope.classList.add('open');
+            isEnvelopeOpen = true;
+            document.querySelector('.hint').style.display = 'none';
+        });
+
+        // ============================================================
+        // 3. КНОПКИ "ДА" и "НЕТ"
+        // ============================================================
+        function goToScreen2() {
+            screen0.classList.remove('active');
+            screen2.classList.add('active');
+            document.body.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+            createConfetti();
+        }
+
+        btnYes.addEventListener('click', goToScreen2);
+
+        // Убегающая кнопка "НЕТ"
+        btnNo.addEventListener('mouseover', function(e) {
+            const containerRect = document.getElementById('mainContainer').getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+            const maxX = containerRect.width - btnRect.width - 40;
+            const maxY = containerRect.height - btnRect.height - 40;
+            const newX = Math.random() * maxX;
+            const newY = Math.random() * maxY;
+            btnNo.style.position = 'relative';
+            btnNo.style.left = newX + 'px';
+            btnNo.style.top = newY + 'px';
+            const texts = ['Не надейся!', 'Подумай ещё', 'Да ладно!', 'Ну пожалуйста!', 'Я обижусь!'];
+            btnNo.textContent = texts[Math.floor(Math.random() * texts.length)];
+        });
+
+        btnNo.addEventListener('click', function() {
+            alert('😅 Ты нажала "НЕТ"! Но я не сдаюсь! Попробуй ещё раз – кнопка убежит 😉');
+            btnNo.style.left = '0px';
+            btnNo.style.top = '0px';
+            btnNo.textContent = 'НЕТ';
+        });
+
+        // Кнопка "Начать сначала" – возвращаемся к закрытому конверту
+        btnReset.addEventListener('click', function() {
+            screen2.classList.remove('active');
+            screen0.classList.add('active');
+            document.body.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+            envelope.classList.remove('open');
+            isEnvelopeOpen = false;
+            document.querySelector('.hint').style.display = 'block';
+            document.querySelectorAll('.confetti').forEach(el => el.remove());
+        });
+
+        // ============================================================
+        // 4. КОНФЕТТИ
+        // ============================================================
+        function createConfetti() {
+            const colors = ['#ff4d6d', '#ffb3c6', '#ff8fab', '#fb6f92', '#ff5e7e'];
+            for (let i = 0; i < 50; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.top = Math.random() * 100 + '%';
+                el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                el.style.width = (Math.random() * 8 + 4) + 'px';
+                el.style.height = (Math.random() * 8 + 4) + 'px';
+                el.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                el.style.animationDelay = (Math.random() * 2) + 's';
+                el.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+                document.body.appendChild(el);
+            }
+        }
+
+        // ============================================================
+        // 5. (ОПЦИОНАЛЬНО) ЗАМЕНИТЕ ФОТО, УКАЗАВ СВОИ ССЫЛКИ
+        // ============================================================
+        // document.getElementById('photo1').src = 'твоё_фото.jpg';
+        // document.getElementById('photo2').src = 'её_фото.jpg';
+    </script>
+</body>
+</html>
